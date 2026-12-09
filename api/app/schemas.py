@@ -94,6 +94,7 @@ class ExpenseOut(BaseModel):
     description: str
     amount_cents: int
     created_at: datetime
+    has_receipt: bool = False
     shares: list[ShareOut]
 
 
