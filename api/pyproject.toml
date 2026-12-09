@@ -16,6 +16,7 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "pyjwt>=2.8",
     "bcrypt>=4.1",
+    "requests>=2.32",
 ]
 
 [project.optional-dependencies]

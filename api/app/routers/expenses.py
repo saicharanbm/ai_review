@@ -1,13 +1,14 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.db import get_db
 from app.deps import require_member
-from app.models import Expense, ExpenseShare, Membership
+from app.models import Expense, ExpenseShare, Group, Membership
 from app.schemas import ExpenseCreate, ExpenseOut, ExpensePage
 from app.services.balances import apply_balance_deltas
 from app.services.money import split_cents
+from app.services.webhooks import notify_expense_created
 from app.services.users import get_user_by_id
 
 router = APIRouter(prefix="/groups/{group_id}/expenses", tags=["expenses"])
@@ -37,6 +38,7 @@ def list_expenses(
 def create_expense(
     group_id: int,
     body: ExpenseCreate,
+    background_tasks: BackgroundTasks,
     membership: Membership = Depends(require_member),
     db: Session = Depends(get_db),
 ) -> Expense:
@@ -69,6 +71,11 @@ def create_expense(
 
     db.commit()
     db.refresh(expense)
+
+    group = db.get(Group, group_id)
+    if group.webhook_url:
+        payload = ExpenseOut.model_validate(expense).model_dump(mode="json")
+        background_tasks.add_task(notify_expense_created, group.webhook_url, group.webhook_secret, payload)
     return expense
 
 
