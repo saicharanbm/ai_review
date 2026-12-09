@@ -112,3 +112,20 @@ class SpendSummaryOut(BaseModel):
     total_cents: int
     expense_count: int
     by_payer: list[PayerTotalOut]
+
+
+class InviteOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    group_id: int
+    created_by_id: int
+    expires_at: datetime
+
+
+class InviteCreatedOut(InviteOut):
+    token: str
+
+
+class AcceptInviteIn(BaseModel):
+    token: str = Field(min_length=1, max_length=200)
