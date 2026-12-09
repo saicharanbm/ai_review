@@ -1,12 +1,14 @@
 # Splitly
 
-Split shared expenses with friends: create a group, add what you paid, and see who owes whom.
+Split shared expenses with friends: create a group, add what you paid and see who owes whom.
+
+Requires Python 3.11+ and Node 22+.
 
 ## API
 
 ```bash
 cd api
-python -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 export SPLITLY_JWT_SECRET=change-me-to-a-long-random-string
 export SPLITLY_DATABASE_URL=postgresql+psycopg://splitly:splitly@localhost:5432/splitly
@@ -14,7 +16,7 @@ alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
-Run the tests with `pytest -q` (they use in-memory SQLite).
+Run the tests with `pytest -q`. They use an in-memory SQLite database, so no Postgres is needed.
 
 ## Web
 
@@ -24,7 +26,7 @@ npm install
 npm run dev
 ```
 
-Set `VITE_API_URL` if the API isn't on `http://localhost:8000`.
+Set `VITE_API_URL` if the API isn't running on `http://localhost:8000`.
 
 ## How balances work
 
