@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.auth import decode_access_token
 from app.db import get_db
 from app.models import Membership, User
-from app.services.users import UserNotFound, get_user_by_id
+from app.services.users import get_user_by_id
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -25,9 +25,12 @@ def get_current_user(
         raise unauthorized
     try:
         user_id = decode_access_token(creds.credentials)
-        return get_user_by_id(db, user_id)
-    except (jwt.PyJWTError, ValueError, UserNotFound):
+    except (jwt.PyJWTError, ValueError):
         raise unauthorized
+    user = get_user_by_id(db, user_id)
+    if user is None:
+        raise unauthorized
+    return user
 
 
 def require_member(
