@@ -47,8 +47,8 @@ def list_groups(
         .order_by(Group.created_at.desc(), Group.id.desc())
     ).all()
     return [
-        GroupListItem(id=group.id, name=group.name, created_at=group.created_at, my_balance_cents=balance)
-        for group, balance in rows
+        GroupListItem(id=group.id, name=group.name, created_at=group.created_at, my_balance_cents=my_balance)
+        for group, my_balance in rows
     ]
 
 
