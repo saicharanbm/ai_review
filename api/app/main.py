@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.routers import auth, expenses, groups, users
+from app.routers import auth, expenses, groups, search, users
 from app.services.users import UserNotFound
 
 app = FastAPI(title="Splitly API", version="0.1.0")
@@ -19,6 +19,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(groups.router)
+app.include_router(search.router)
 app.include_router(expenses.router)
 
 
