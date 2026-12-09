@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field
 
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 
@@ -112,3 +112,25 @@ class SpendSummaryOut(BaseModel):
     total_cents: int
     expense_count: int
     by_payer: list[PayerTotalOut]
+
+
+class WebhookIn(BaseModel):
+    url: AnyHttpUrl
+
+
+class WebhookOut(BaseModel):
+    url: str
+    secret: str
+
+
+class WebhookTestOut(BaseModel):
+    delivered: bool
+
+
+class SignatureCheckIn(BaseModel):
+    body: str
+    signature: str
+
+
+class SignatureCheckOut(BaseModel):
+    valid: bool
