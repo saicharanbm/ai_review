@@ -57,12 +57,17 @@ class Expense(Base):
     payer_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     description: Mapped[str] = mapped_column(String(200))
     amount_cents: Mapped[int]
+    receipt_path: Mapped[str | None] = mapped_column(String(500), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     payer: Mapped[User] = relationship()
     shares: Mapped[list["ExpenseShare"]] = relationship(
         back_populates="expense", cascade="all, delete-orphan"
     )
+
+    @property
+    def has_receipt(self) -> bool:
+        return self.receipt_path is not None
 
 
 class ExpenseShare(Base):

@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     access_token_minutes: int = 30
     bcrypt_rounds: int = 12
     cors_origins: list[str] = ["http://localhost:5173"]
+    upload_dir: str = "uploads/receipts"
+    max_receipt_bytes: int = 10 * 1024 * 1024
 
 
 settings = Settings()
