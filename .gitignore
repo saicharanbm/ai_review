@@ -1,0 +1,18 @@
+# Local-only notes (never pushed)
+.private/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+
+# Env / OS
+.env
+.env.*
+.DS_Store
