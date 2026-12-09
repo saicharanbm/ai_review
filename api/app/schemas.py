@@ -102,6 +102,11 @@ class ExpensePage(BaseModel):
     total: int
 
 
+class ExpenseSearchPage(ExpensePage):
+    page: int
+    size: int
+
+
 class PayerTotalOut(BaseModel):
     user_id: int
     name: str
