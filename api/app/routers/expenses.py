@@ -57,7 +57,8 @@ def create_expense(
         group_id=group_id,
         payer_id=payer_id,
         description=body.description,
-        amount_cents=body.amount_cents,
+        amount_minor=body.amount_cents,
+        currency=body.currency,
         shares=[ExpenseShare(user_id=user.id, amount_cents=amount) for user, amount in zip(participants, amounts)],
     )
     db.add(expense)
@@ -89,7 +90,7 @@ def delete_expense(
     if expense.payer_id != membership.user_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the payer can delete this expense")
 
-    deltas = {expense.payer_id: -expense.amount_cents}
+    deltas = {expense.payer_id: -expense.amount_minor}
     for share in expense.shares:
         deltas[share.user_id] = deltas.get(share.user_id, 0) + share.amount_cents
     apply_balance_deltas(db, group_id, deltas)
