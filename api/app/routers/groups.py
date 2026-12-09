@@ -80,6 +80,8 @@ def add_member(
     db: Session = Depends(get_db),
 ) -> MemberOut:
     user = get_user_by_id(db, body.user_id)
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     existing = db.scalar(
         select(Membership.id).where(Membership.group_id == group_id, Membership.user_id == user.id)
     )
