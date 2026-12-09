@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 30
     bcrypt_rounds: int = 12
+    auth_attempts_per_minute: int = 5
     cors_origins: list[str] = ["http://localhost:5173"]
 
 
