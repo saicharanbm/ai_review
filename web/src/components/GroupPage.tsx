@@ -3,16 +3,18 @@ import { useExpenses } from "../hooks/useExpenses";
 import { useGroup } from "../hooks/useGroup";
 import type { User } from "../types";
 import { AddExpenseForm } from "./AddExpenseForm";
-import { BalanceSummary } from "./BalanceSummary";
 import { ExpenseList } from "./ExpenseList";
+import { GroupDashboard } from "./GroupDashboard";
+import { GroupSwitcher } from "./GroupSwitcher";
 
 interface Props {
   groupId: number;
   me: User;
   onBack: () => void;
+  onSwitchGroup: (groupId: number) => void;
 }
 
-export function GroupPage({ groupId, me, onBack }: Props) {
+export function GroupPage({ groupId, me, onBack, onSwitchGroup }: Props) {
   const group = useGroup(groupId);
   const expenses = useExpenses(groupId);
 
@@ -34,8 +36,9 @@ export function GroupPage({ groupId, me, onBack }: Props) {
       <button type="button" onClick={onBack}>
         ← All groups
       </button>
+      <GroupSwitcher groupId={groupId} onSwitch={onSwitchGroup} />
       <h1>{group.data.name}</h1>
-      <BalanceSummary group={group.data} />
+      <GroupDashboard groupId={groupId} currentUserId={me.id} />
       <AddExpenseForm key={groupId} groupId={groupId} members={group.data.members} onAdded={refreshAll} />
       <h2>Expenses</h2>
       {expenses.error && <p role="alert">{expenses.error}</p>}
