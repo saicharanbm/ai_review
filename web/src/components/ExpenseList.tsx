@@ -19,7 +19,7 @@ export function ExpenseList({ expenses, members, currentUserId, onDelete }: Prop
     <ul>
       {expenses.map((expense) => (
         <li key={expense.id}>
-          <strong>{expense.description}</strong> {formatCents(expense.amount_cents)} paid by{" "}
+          <strong>{expense.description}</strong> {formatCents(expense.amount_cents, expense.currency)} paid by{" "}
           {names.get(expense.payer_id) ?? "unknown"}
           {expense.payer_id === currentUserId && (
             <button type="button" onClick={() => onDelete(expense.id)}>

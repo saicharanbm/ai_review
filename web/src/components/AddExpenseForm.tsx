@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from "react";
 
 import { createExpense } from "../api/client";
-import type { Member } from "../types";
+import { CURRENCIES, type Currency, type Member } from "../types";
 import { parseCents } from "../utils/money";
 
 interface Props {
@@ -13,6 +13,7 @@ interface Props {
 export function AddExpenseForm({ groupId, members, onAdded }: Props) {
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
+  const [currency, setCurrency] = useState<Currency>("USD");
   const [participantIds, setParticipantIds] = useState<number[]>(() => members.map((m) => m.user_id));
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -38,6 +39,7 @@ export function AddExpenseForm({ groupId, members, onAdded }: Props) {
       await createExpense(groupId, {
         description: description.trim(),
         amount_cents: amountCents,
+        currency,
         participant_ids: participantIds,
       });
       setDescription("");
@@ -55,6 +57,13 @@ export function AddExpenseForm({ groupId, members, onAdded }: Props) {
       <h2>Add expense</h2>
       <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What for?" required />
       <input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" inputMode="decimal" />
+      <select value={currency} onChange={(e) => setCurrency(e.target.value as Currency)} aria-label="Currency">
+        {CURRENCIES.map((c) => (
+          <option key={c} value={c}>
+            {c}
+          </option>
+        ))}
+      </select>
       <fieldset>
         <legend>Split between</legend>
         {members.map((m) => (
