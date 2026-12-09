@@ -40,10 +40,12 @@ export function GroupPage({ groupId, me, onBack }: Props) {
       <h2>Expenses</h2>
       {expenses.error && <p role="alert">{expenses.error}</p>}
       <ExpenseList
+        groupId={groupId}
         expenses={expenses.expenses}
         members={group.data.members}
         currentUserId={me.id}
         onDelete={onDelete}
+        onChanged={refreshAll}
       />
     </main>
   );

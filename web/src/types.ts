@@ -42,6 +42,7 @@ export interface Expense {
   payer_id: number;
   description: string;
   amount_cents: number;
+  notes: string | null;
   created_at: string;
   shares: Share[];
 }
@@ -56,4 +57,11 @@ export interface NewExpense {
   amount_cents: number;
   payer_id?: number;
   participant_ids: number[];
+  notes?: string;
+}
+
+export interface ExpenseUpdate {
+  description?: string;
+  amount_cents?: number;
+  notes?: string | null;
 }
