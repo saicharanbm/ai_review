@@ -1,4 +1,14 @@
-import type { Expense, ExpensePage, GroupDetail, GroupSummary, NewExpense, User } from "../types";
+import type {
+  Expense,
+  ExpensePage,
+  GroupDetail,
+  GroupSummary,
+  NewExpense,
+  NewRecurringExpense,
+  RecurringExpense,
+  RecurringExpenseUpdate,
+  User,
+} from "../types";
 
 const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 const TOKEN_KEY = "splitly.token";
@@ -78,3 +88,18 @@ export const createExpense = (groupId: number, expense: NewExpense) =>
 
 export const deleteExpense = (groupId: number, expenseId: number) =>
   api<void>(`/groups/${groupId}/expenses/${expenseId}`, { method: "DELETE" });
+
+export const listRecurring = (groupId: number, signal?: AbortSignal) =>
+  api<RecurringExpense[]>(`/groups/${groupId}/recurring`, { signal });
+
+export const createRecurring = (groupId: number, recurring: NewRecurringExpense) =>
+  api<RecurringExpense>(`/groups/${groupId}/recurring`, { method: "POST", body: JSON.stringify(recurring) });
+
+export const updateRecurring = (groupId: number, recurringId: number, patch: RecurringExpenseUpdate) =>
+  api<RecurringExpense>(`/groups/${groupId}/recurring/${recurringId}`, {
+    method: "PATCH",
+    body: JSON.stringify(patch),
+  });
+
+export const deleteRecurring = (groupId: number, recurringId: number) =>
+  api<void>(`/groups/${groupId}/recurring/${recurringId}`, { method: "DELETE" });
