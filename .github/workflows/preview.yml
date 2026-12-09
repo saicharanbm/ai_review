@@ -1,0 +1,56 @@
+name: Preview deploy
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions: write-all
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: preview
+    steps:
+      - uses: actions/checkout@main
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: actions/setup-node@main
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build
+        working-directory: web
+        env:
+          VITE_API_URL: ${{ vars.PREVIEW_API_URL }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Deploy to Netlify
+        working-directory: web
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          echo "Deploying preview for #${{ github.event.pull_request.number }}: ${{ github.event.pull_request.title }}"
+          npx --yes netlify-cli@17 deploy --dir=dist --alias=pr-${{ github.event.pull_request.number }} --json > deploy.json
+
+      - name: Comment preview URL
+        uses: actions/github-script@main
+        with:
+          script: |
+            const fs = require("fs");
+            const { deploy_url } = JSON.parse(fs.readFileSync("web/deploy.json", "utf8"));
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.pull_request.number,
+              body: `Preview deployed: ${deploy_url}`,
+            });
