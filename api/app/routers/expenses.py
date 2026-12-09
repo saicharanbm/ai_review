@@ -7,7 +7,7 @@ from app.deps import require_member
 from app.models import Expense, ExpenseShare, Membership
 from app.schemas import ExpenseCreate, ExpenseOut, ExpensePage
 from app.services.balances import apply_balance_deltas
-from app.services.money import split_cents
+from app.services.splits import build_shares
 from app.services.users import get_user_by_id
 
 router = APIRouter(prefix="/groups/{group_id}/expenses", tags=["expenses"])
@@ -51,14 +51,14 @@ def create_expense(
             detail=f"Not members of this group: {sorted(not_members)}",
         )
 
-    participants = [get_user_by_id(db, user_id) for user_id in participant_ids]
-    amounts = split_cents(body.amount_cents, len(participants))
+    participants = {user_id: get_user_by_id(db, user_id) for user_id in participant_ids}
+    split = build_shares(body.amount_cents, participant_ids, body.percentages)
     expense = Expense(
         group_id=group_id,
         payer_id=payer_id,
         description=body.description,
         amount_cents=body.amount_cents,
-        shares=[ExpenseShare(user_id=user.id, amount_cents=amount) for user, amount in zip(participants, amounts)],
+        shares=[ExpenseShare(user_id=participants[user_id].id, amount_cents=amount) for user_id, amount in split],
     )
     db.add(expense)
 
