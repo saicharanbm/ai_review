@@ -8,13 +8,26 @@ Split shared expenses with friends: create a group, add what you paid, and see w
 cd api
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-export SPLITLY_JWT_SECRET=change-me-to-a-long-random-string
+export SPLITLY_JWT_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
 export SPLITLY_DATABASE_URL=postgresql+psycopg://splitly:splitly@localhost:5432/splitly
 alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
 Run the tests with `pytest -q` (they use in-memory SQLite).
+
+### Configuration
+
+All settings are read from `SPLITLY_*` environment variables (or an `api/.env` file). The app refuses to start if a value is invalid.
+
+| Variable | Default | Notes |
+|---|---|---|
+| `SPLITLY_JWT_SECRET` | required | At least 32 characters. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+| `SPLITLY_DATABASE_URL` | local Postgres | SQLAlchemy URL |
+| `SPLITLY_JWT_ALGORITHM` | `HS256` | `HS256`, `HS384` or `HS512` |
+| `SPLITLY_ACCESS_TOKEN_MINUTES` | `30` | 1 to 1440 |
+| `SPLITLY_BCRYPT_ROUNDS` | `12` | 4 to 16 |
+| `SPLITLY_CORS_ORIGINS` | `http://localhost:5173` | Comma-separated list or JSON array. `*` isn't allowed |
 
 ## Web
 
