@@ -44,7 +44,7 @@ export function App() {
       {groupId === null ? (
         <GroupList onOpen={setGroupId} />
       ) : (
-        <GroupPage groupId={groupId} me={me} onBack={() => setGroupId(null)} />
+        <GroupPage groupId={groupId} me={me} onBack={() => setGroupId(null)} onSwitchGroup={setGroupId} />
       )}
     </>
   );
