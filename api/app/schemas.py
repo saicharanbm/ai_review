@@ -76,6 +76,13 @@ class ExpenseCreate(BaseModel):
     amount_cents: int = Field(gt=0, le=100_000_000)
     payer_id: int | None = None
     participant_ids: list[int] = Field(min_length=1, max_length=50)
+    notes: str | None = Field(default=None, max_length=4000)
+
+
+class ExpenseUpdate(BaseModel):
+    description: str | None = Field(default=None, min_length=1, max_length=200)
+    amount_cents: int | None = Field(default=None, gt=0, le=100_000_000)
+    notes: str | None = Field(default=None, max_length=4000)
 
 
 class ShareOut(BaseModel):
@@ -93,6 +100,7 @@ class ExpenseOut(BaseModel):
     payer_id: int
     description: str
     amount_cents: int
+    notes: str | None
     created_at: datetime
     shares: list[ShareOut]
 
