@@ -31,6 +31,10 @@ export interface GroupDetail {
   suggested_transfers: Transfer[];
 }
 
+export type Currency = "USD" | "EUR" | "GBP" | "CAD" | "AUD" | "INR";
+
+export const CURRENCIES: Currency[] = ["USD", "EUR", "GBP", "CAD", "AUD", "INR"];
+
 export interface Share {
   user_id: number;
   amount_cents: number;
@@ -42,6 +46,7 @@ export interface Expense {
   payer_id: number;
   description: string;
   amount_cents: number;
+  currency: Currency;
   created_at: string;
   shares: Share[];
 }
@@ -54,6 +59,7 @@ export interface ExpensePage {
 export interface NewExpense {
   description: string;
   amount_cents: number;
+  currency?: Currency;
   payer_id?: number;
   participant_ids: number[];
 }

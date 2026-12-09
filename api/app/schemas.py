@@ -1,8 +1,11 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+
+Currency = Literal["USD", "EUR", "GBP", "CAD", "AUD", "INR"]
 
 
 class SignupIn(BaseModel):
@@ -74,6 +77,7 @@ class AddMemberIn(BaseModel):
 class ExpenseCreate(BaseModel):
     description: str = Field(min_length=1, max_length=200)
     amount_cents: int = Field(gt=0, le=100_000_000)
+    currency: Currency = "USD"
     payer_id: int | None = None
     participant_ids: list[int] = Field(min_length=1, max_length=50)
 
@@ -92,7 +96,8 @@ class ExpenseOut(BaseModel):
     group_id: int
     payer_id: int
     description: str
-    amount_cents: int
+    amount_cents: int = Field(validation_alias="amount_minor")
+    currency: Currency
     created_at: datetime
     shares: list[ShareOut]
 
