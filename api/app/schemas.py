@@ -65,6 +65,7 @@ class TransferOut(BaseModel):
 class GroupDetailOut(GroupOut):
     members: list[MemberOut]
     suggested_transfers: list[TransferOut]
+    my_balance_cents: int
 
 
 class AddMemberIn(BaseModel):

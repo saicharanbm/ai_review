@@ -11,11 +11,13 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from app.db import Base, SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
+from app.services.group_cache import clear_group_cache  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
 def _schema():
     Base.metadata.create_all(engine)
+    clear_group_cache()
     yield
     Base.metadata.drop_all(engine)
 

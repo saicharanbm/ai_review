@@ -11,6 +11,13 @@ export function BalanceSummary({ group }: Props) {
   return (
     <section>
       <h2>Balances</h2>
+      <p>
+        {group.my_balance_cents === 0
+          ? "You're settled up."
+          : group.my_balance_cents > 0
+            ? `You are owed ${formatCents(group.my_balance_cents)}`
+            : `You owe ${formatCents(-group.my_balance_cents)}`}
+      </p>
       <ul>
         {group.members.map((m) => (
           <li key={m.user_id}>
