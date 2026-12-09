@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     access_token_minutes: int = 30
     bcrypt_rounds: int = 12
     cors_origins: list[str] = ["http://localhost:5173"]
+    scheduler_enabled: bool = True
+    recurring_poll_seconds: int = 60
 
 
 settings = Settings()
