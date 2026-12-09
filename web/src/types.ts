@@ -29,6 +29,7 @@ export interface GroupDetail {
   created_at: string;
   members: Member[];
   suggested_transfers: Transfer[];
+  my_balance_cents: number;
 }
 
 export interface Share {

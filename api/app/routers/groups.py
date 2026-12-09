@@ -16,6 +16,7 @@ from app.schemas import (
     TransferOut,
 )
 from app.services.balances import group_balances, spend_summary, suggest_transfers
+from app.services.group_cache import cache_group, get_cached_group, invalidate_group
 from app.services.users import get_user_by_id
 
 router = APIRouter(prefix="/groups", tags=["groups"])
@@ -58,9 +59,13 @@ def get_group(
     membership: Membership = Depends(require_member),
     db: Session = Depends(get_db),
 ) -> GroupDetailOut:
+    cached = get_cached_group(group_id)
+    if cached is not None:
+        return cached
+
     group = db.get(Group, group_id)
     balances = group_balances(db, group_id)
-    return GroupDetailOut(
+    detail = GroupDetailOut(
         id=group.id,
         name=group.name,
         created_at=group.created_at,
@@ -69,7 +74,10 @@ def get_group(
             TransferOut(from_user_id=t.from_user_id, to_user_id=t.to_user_id, amount_cents=t.amount_cents)
             for t in suggest_transfers(balances)
         ],
+        my_balance_cents=membership.balance_cents,
     )
+    cache_group(group_id, detail)
+    return detail
 
 
 @router.post("/{group_id}/members", response_model=MemberOut, status_code=status.HTTP_201_CREATED)
@@ -87,6 +95,7 @@ def add_member(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Already a member")
     db.add(Membership(group_id=group_id, user_id=user.id))
     db.commit()
+    invalidate_group(group_id)
     return MemberOut(user_id=user.id, name=user.name, balance_cents=0)
 
 
