@@ -32,6 +32,11 @@ class UserOut(BaseModel):
 class UserUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
     email: str | None = Field(default=None, max_length=255, pattern=EMAIL_PATTERN)
+    is_admin: bool | None = None
+
+
+class AdminUserOut(UserOut):
+    is_admin: bool
 
 
 class GroupCreate(BaseModel):
