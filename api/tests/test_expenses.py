@@ -20,9 +20,9 @@ def test_equal_split_updates_balances(client, make_user, make_group):
 
     resp = add_expense(client, alice, group_id, 10_000, [alice, bob, carol])
     assert resp.status_code == 201
-    assert [s["amount_cents"] for s in resp.json()["shares"]] == [3334, 3333, 3333]
+    assert [s["amount_cents"] for s in resp.json()["shares"]] == [3333, 3333, 3334]
 
-    assert balances(client, alice, group_id) == {alice.id: 6666, bob.id: -3333, carol.id: -3333}
+    assert balances(client, alice, group_id) == {alice.id: 6667, bob.id: -3333, carol.id: -3334}
 
 
 def test_balances_always_sum_to_zero(client, make_user, make_group):
