@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.deps import get_current_user
 from app.models import User
 from app.schemas import UserOut, UserUpdate
-from app.services.users import get_user_by_email
+from app.services.users import get_user_by_email, soft_delete_user
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -31,3 +31,12 @@ def update_me(
     db.commit()
     db.refresh(user)
     return user
+
+
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+def delete_me(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    soft_delete_user(db, user)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
