@@ -112,3 +112,20 @@ class SpendSummaryOut(BaseModel):
     total_cents: int
     expense_count: int
     by_payer: list[PayerTotalOut]
+
+
+class SettlementCreate(BaseModel):
+    to_user_id: int
+    amount_cents: int
+    from_user_id: int | None = None
+
+
+class SettlementOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    group_id: int
+    from_user_id: int
+    to_user_id: int
+    amount_cents: int
+    created_at: datetime
