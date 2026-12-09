@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     jwt_secret: str
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 30
+    refresh_secret: str = "dev-refresh-secret"
+    refresh_token_days: int = 14
+    legacy_session_grace_minutes: int = 10
     bcrypt_rounds: int = 12
     cors_origins: list[str] = ["http://localhost:5173"]
 

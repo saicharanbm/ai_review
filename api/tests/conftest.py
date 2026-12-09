@@ -1,6 +1,7 @@
 import os
 
 os.environ.setdefault("SPLITLY_JWT_SECRET", "test-secret-not-for-production-0123456789abcdef")
+os.environ.setdefault("SPLITLY_REFRESH_SECRET", "test-refresh-secret-not-for-production-0123456789")
 os.environ.setdefault("SPLITLY_DATABASE_URL", "sqlite+pysqlite:///:memory:")
 os.environ.setdefault("SPLITLY_BCRYPT_ROUNDS", "4")
 
