@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { listGroups } from "../api/client";
+import { readCurrencyPreference } from "../hooks/useCurrencyPreference";
 import type { GroupSummary } from "../types";
 import { formatCents } from "../utils/money";
 
@@ -34,7 +35,7 @@ export function GroupList({ onOpen }: Props) {
             <button type="button" onClick={() => onOpen(g.id)}>
               {g.name}
             </button>{" "}
-            {g.my_balance_cents === 0 ? "settled up" : formatCents(g.my_balance_cents)}
+            {g.my_balance_cents === 0 ? "settled up" : formatCents(g.my_balance_cents, readCurrencyPreference(g.id))}
           </li>
         ))}
       </ul>

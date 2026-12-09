@@ -14,11 +14,12 @@ export function parseCents(input: string): number | null {
 
 const formatters = new Map<string, Intl.NumberFormat>();
 
-export function formatCents(cents: number, currency = "USD"): string {
-  let formatter = formatters.get(currency);
+export function formatCents(cents: number, currency = "USD", locale = "en-US"): string {
+  const key = `${locale}|${currency}`;
+  let formatter = formatters.get(key);
   if (!formatter) {
-    formatter = new Intl.NumberFormat("en-US", { style: "currency", currency });
-    formatters.set(currency, formatter);
+    formatter = new Intl.NumberFormat(locale, { style: "currency", currency });
+    formatters.set(key, formatter);
   }
   return formatter.format(cents / 100);
 }

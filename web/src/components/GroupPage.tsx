@@ -1,9 +1,11 @@
 import { deleteExpense } from "../api/client";
+import { useCurrencyPreference } from "../hooks/useCurrencyPreference";
 import { useExpenses } from "../hooks/useExpenses";
 import { useGroup } from "../hooks/useGroup";
 import type { User } from "../types";
 import { AddExpenseForm } from "./AddExpenseForm";
 import { BalanceSummary } from "./BalanceSummary";
+import { CurrencyPicker } from "./CurrencyPicker";
 import { ExpenseList } from "./ExpenseList";
 
 interface Props {
@@ -15,6 +17,7 @@ interface Props {
 export function GroupPage({ groupId, me, onBack }: Props) {
   const group = useGroup(groupId);
   const expenses = useExpenses(groupId);
+  const [currency, setCurrency] = useCurrencyPreference(groupId);
 
   function refreshAll() {
     group.reload();
@@ -35,7 +38,8 @@ export function GroupPage({ groupId, me, onBack }: Props) {
         ← All groups
       </button>
       <h1>{group.data.name}</h1>
-      <BalanceSummary group={group.data} />
+      <CurrencyPicker value={currency} onChange={setCurrency} />
+      <BalanceSummary group={group.data} currency={currency} />
       <AddExpenseForm key={groupId} groupId={groupId} members={group.data.members} onAdded={refreshAll} />
       <h2>Expenses</h2>
       {expenses.error && <p role="alert">{expenses.error}</p>}
@@ -44,6 +48,7 @@ export function GroupPage({ groupId, me, onBack }: Props) {
         members={group.data.members}
         currentUserId={me.id}
         onDelete={onDelete}
+        currency={currency}
       />
     </main>
   );
