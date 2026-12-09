@@ -5,6 +5,12 @@ from app.models import Expense
 
 MAX_PAGE_SIZE = 100
 
+SORTS = {
+    "newest": "e.created_at DESC, e.id DESC",
+    "oldest": "e.created_at ASC, e.id ASC",
+    "amount": "e.amount_cents DESC, e.id DESC",
+}
+
 
 def search_expenses(
     db: Session,
@@ -15,6 +21,7 @@ def search_expenses(
     max_cents: int | None = None,
     page: int = 1,
     size: int = 20,
+    sort: str = "newest",
 ) -> tuple[list[Expense], int]:
     clauses = ["e.group_id = :group_id"]
     params: dict[str, object] = {"group_id": group_id}
@@ -35,13 +42,14 @@ def search_expenses(
     where = " AND ".join(clauses)
     total = db.execute(text(f"SELECT COUNT(*) FROM expenses e WHERE {where}"), params).scalar_one()
 
-    offset = (page - 1) * size
     size = min(size, MAX_PAGE_SIZE)
+    offset = (page - 1) * size
+    order_by = SORTS.get(sort, sort)
     ids = (
         db.execute(
             text(
                 f"SELECT e.id FROM expenses e WHERE {where} "
-                "ORDER BY e.created_at DESC, e.id DESC LIMIT :limit OFFSET :offset"
+                f"ORDER BY {order_by} LIMIT :limit OFFSET :offset"
             ),
             {**params, "limit": size, "offset": offset},
         )

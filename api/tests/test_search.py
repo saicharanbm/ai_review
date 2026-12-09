@@ -79,3 +79,20 @@ def test_search_quotes_are_literal(client, make_user, make_group):
     add_expense(client, alice, group_id, "Dinner at Joe's", 5000, [alice])
     assert search(client, alice, group_id, q="joe's")["total"] == 1
     assert search(client, alice, group_id, q="' OR 1=1 --")["total"] == 0
+
+
+def test_search_sort_by_amount(client, make_user, make_group):
+    alice, bob = make_user("alice"), make_user("bob")
+    group_id = make_group(alice, bob)
+    add_expense(client, alice, group_id, "Coffee", 400, [alice, bob])
+    add_expense(client, alice, group_id, "Hotel", 32000, [alice, bob])
+    add_expense(client, alice, group_id, "Taxi", 1500, [alice, bob])
+
+    items = search(client, alice, group_id, sort="amount")["items"]
+    assert [e["amount_cents"] for e in items] == [32000, 1500, 400]
+
+
+def test_search_size_is_capped(client, make_user, make_group):
+    alice = make_user("alice")
+    group_id = make_group(alice)
+    assert search(client, alice, group_id, size=500)["size"] == 100
