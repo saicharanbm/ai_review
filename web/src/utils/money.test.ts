@@ -26,4 +26,16 @@ describe("formatCents", () => {
     expect(formatCents(-500)).toBe("-$5.00");
     expect(formatCents(0)).toBe("$0.00");
   });
+
+  it("formats other currencies and locales", () => {
+    expect(formatCents(1234, "EUR")).toBe("€12.34");
+    expect(formatCents(123456, "INR", "en-IN")).toBe("₹1,234.56");
+    expect(formatCents(1234, "EUR", "de-DE")).toBe("12,34\u00a0€");
+  });
+
+  it("caches formatters per locale and currency", () => {
+    expect(formatCents(100, "GBP", "en-GB")).toBe("£1.00");
+    expect(formatCents(100, "USD", "en-GB")).toBe("US$1.00");
+    expect(formatCents(100, "GBP", "en-GB")).toBe("£1.00");
+  });
 });
