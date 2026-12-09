@@ -56,4 +56,5 @@ export interface NewExpense {
   amount_cents: number;
   payer_id?: number;
   participant_ids: number[];
+  percentages?: number[];
 }

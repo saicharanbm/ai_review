@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 
@@ -76,6 +76,21 @@ class ExpenseCreate(BaseModel):
     amount_cents: int = Field(gt=0, le=100_000_000)
     payer_id: int | None = None
     participant_ids: list[int] = Field(min_length=1, max_length=50)
+    percentages: list[float] | None = None
+
+    @model_validator(mode="after")
+    def check_percentages(self) -> "ExpenseCreate":
+        if self.percentages is None:
+            return self
+        if len(self.percentages) != len(self.participant_ids):
+            raise ValueError("percentages must have one entry per participant")
+        if len(set(self.participant_ids)) != len(self.participant_ids):
+            raise ValueError("participant_ids must be unique when using percentages")
+        if any(p < 0 for p in self.percentages):
+            raise ValueError("percentages can't be negative")
+        if sum(self.percentages) > 100:
+            raise ValueError("percentages can't add up to more than 100")
+        return self
 
 
 class ShareOut(BaseModel):
