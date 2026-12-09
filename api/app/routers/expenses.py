@@ -4,11 +4,10 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.db import get_db
 from app.deps import require_member
-from app.models import Expense, ExpenseShare, Membership
+from app.models import Expense, Membership
 from app.schemas import ExpenseCreate, ExpenseOut, ExpensePage
 from app.services.balances import apply_balance_deltas
-from app.services.money import split_cents
-from app.services.users import get_user_by_id
+from app.services.expenses import NotGroupMembers, record_expense
 
 router = APIRouter(prefix="/groups/{group_id}/expenses", tags=["expenses"])
 
@@ -41,31 +40,17 @@ def create_expense(
     db: Session = Depends(get_db),
 ) -> Expense:
     payer_id = body.payer_id if body.payer_id is not None else membership.user_id
-    participant_ids = list(dict.fromkeys(body.participant_ids))  # de-dupe, keep order
-
-    member_ids = set(db.scalars(select(Membership.user_id).where(Membership.group_id == group_id)))
-    not_members = ({payer_id} | set(participant_ids)) - member_ids
-    if not_members:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=f"Not members of this group: {sorted(not_members)}",
+    try:
+        expense = record_expense(
+            db,
+            group_id=group_id,
+            payer_id=payer_id,
+            description=body.description,
+            amount_cents=body.amount_cents,
+            participant_ids=body.participant_ids,
         )
-
-    participants = [get_user_by_id(db, user_id) for user_id in participant_ids]
-    amounts = split_cents(body.amount_cents, len(participants))
-    expense = Expense(
-        group_id=group_id,
-        payer_id=payer_id,
-        description=body.description,
-        amount_cents=body.amount_cents,
-        shares=[ExpenseShare(user_id=user.id, amount_cents=amount) for user, amount in zip(participants, amounts)],
-    )
-    db.add(expense)
-
-    deltas = {payer_id: body.amount_cents}
-    for share in expense.shares:
-        deltas[share.user_id] = deltas.get(share.user_id, 0) - share.amount_cents
-    apply_balance_deltas(db, group_id, deltas)
+    except NotGroupMembers as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc))
 
     db.commit()
     db.refresh(expense)
