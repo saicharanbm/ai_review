@@ -1,4 +1,4 @@
-import type { Expense, ExpensePage, GroupDetail, GroupSummary, NewExpense, User } from "../types";
+import type { Expense, ExpensePage, ExpenseUpdate, GroupDetail, GroupSummary, NewExpense, User } from "../types";
 
 const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 const TOKEN_KEY = "splitly.token";
@@ -22,6 +22,16 @@ export function setToken(token: string | null): void {
     localStorage.removeItem(TOKEN_KEY);
   } else {
     localStorage.setItem(TOKEN_KEY, token);
+  }
+}
+
+export function getCurrentUserId() {
+  const token = getToken();
+  if (!token) return null;
+  try {
+    return JSON.parse(atob(token.split(".")[1])).sub;
+  } catch {
+    return null;
   }
 }
 
@@ -75,6 +85,9 @@ export const listExpenses = (groupId: number, limit = 50, offset = 0, signal?: A
 
 export const createExpense = (groupId: number, expense: NewExpense) =>
   api<Expense>(`/groups/${groupId}/expenses`, { method: "POST", body: JSON.stringify(expense) });
+
+export const updateExpense = (groupId: number, expenseId: number, patch: ExpenseUpdate) =>
+  api<Expense>(`/groups/${groupId}/expenses/${expenseId}`, { method: "PATCH", body: JSON.stringify(patch) });
 
 export const deleteExpense = (groupId: number, expenseId: number) =>
   api<void>(`/groups/${groupId}/expenses/${expenseId}`, { method: "DELETE" });
