@@ -5,6 +5,7 @@ import type { User } from "../types";
 import { AddExpenseForm } from "./AddExpenseForm";
 import { BalanceSummary } from "./BalanceSummary";
 import { ExpenseList } from "./ExpenseList";
+import { RecurringExpenses } from "./RecurringExpenses";
 
 interface Props {
   groupId: number;
@@ -45,6 +46,7 @@ export function GroupPage({ groupId, me, onBack }: Props) {
         currentUserId={me.id}
         onDelete={onDelete}
       />
+      <RecurringExpenses groupId={groupId} members={group.data.members} currentUserId={me.id} />
     </main>
   );
 }
