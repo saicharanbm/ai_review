@@ -52,3 +52,30 @@ def test_search_requires_auth(client, make_user, make_group):
     alice = make_user("alice")
     group_id = make_group(alice)
     assert client.get(f"/groups/{group_id}/expenses/search").status_code == 401
+
+
+def test_search_first_page_has_items(client, make_user, make_group):
+    alice, bob = make_user("alice"), make_user("bob")
+    group_id = make_group(alice, bob)
+    for i in range(3):
+        add_expense(client, alice, group_id, f"Coffee {i}", 300, [alice, bob])
+
+    page = search(client, alice, group_id, size=2)
+    assert page["total"] == 3
+    assert len(page["items"]) == 2
+    assert len(search(client, alice, group_id, size=2, page=2)["items"]) == 1
+
+
+def test_search_hidden_from_non_members(client, make_user, make_group):
+    alice, mallory = make_user("alice"), make_user("mallory")
+    group_id = make_group(alice)
+    resp = client.get(f"/groups/{group_id}/expenses/search", headers=mallory.headers)
+    assert resp.status_code == 404
+
+
+def test_search_quotes_are_literal(client, make_user, make_group):
+    alice = make_user("alice")
+    group_id = make_group(alice)
+    add_expense(client, alice, group_id, "Dinner at Joe's", 5000, [alice])
+    assert search(client, alice, group_id, q="joe's")["total"] == 1
+    assert search(client, alice, group_id, q="' OR 1=1 --")["total"] == 0

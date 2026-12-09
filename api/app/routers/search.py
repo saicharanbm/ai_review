@@ -2,8 +2,8 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.deps import get_current_user
-from app.models import User
+from app.deps import require_member
+from app.models import Membership
 from app.schemas import ExpenseOut, ExpenseSearchPage
 from app.services.search import search_expenses
 
@@ -19,7 +19,7 @@ def search(
     max_cents: int | None = Query(None, ge=0),
     page: int = Query(1, ge=1, description="Page number, starting at 1"),
     size: int = Query(20, ge=1),
-    user: User = Depends(get_current_user),
+    membership: Membership = Depends(require_member),
     db: Session = Depends(get_db),
 ) -> ExpenseSearchPage:
     items, total = search_expenses(

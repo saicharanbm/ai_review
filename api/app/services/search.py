@@ -3,6 +3,8 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.models import Expense
 
+MAX_PAGE_SIZE = 100
+
 
 def search_expenses(
     db: Session,
@@ -18,7 +20,8 @@ def search_expenses(
     params: dict[str, object] = {"group_id": group_id}
 
     if q:
-        clauses.append(f"LOWER(e.description) LIKE '%{q.strip().lower()}%'")
+        clauses.append("LOWER(e.description) LIKE :q")
+        params["q"] = f"%{q.strip().lower()}%"
     if payer_id is not None:
         clauses.append("e.payer_id = :payer_id")
         params["payer_id"] = payer_id
@@ -32,7 +35,8 @@ def search_expenses(
     where = " AND ".join(clauses)
     total = db.execute(text(f"SELECT COUNT(*) FROM expenses e WHERE {where}"), params).scalar_one()
 
-    offset = page * size
+    offset = (page - 1) * size
+    size = min(size, MAX_PAGE_SIZE)
     ids = (
         db.execute(
             text(
